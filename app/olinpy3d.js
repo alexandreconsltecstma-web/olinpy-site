@@ -397,6 +397,24 @@ function escolherPose() {
   return daHora;
 }
 
+// ---------- animações de captura de movimento (Quaternius, CC0), convertidas para o esqueleto da Olinpy ----------
+let ANIM = null;
+fetch(new URL("3d/olinpy-anim.json", document.baseURI)).then((r) => r.ok ? r.json() : null).then((j) => { ANIM = j; }).catch(() => {});
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+function animDaPose(nome) {
+  if (!ANIM) return null;
+  const fala = estado.falando;
+  if (nome === "empe" || nome === "maos_juntas") return ANIM[fala ? "falando" : "parada"];
+  if (nome === "sentada") return ANIM[fala ? "sentada_falando" : "sentada"];
+  return null;
+}
+function amostra(anim, osso, t, alvo) {
+  const v = anim.ossos[osso]; if (!v) return null;
+  const n = anim.quadros, f = ((t / anim.duracao) % 1) * n, i = Math.floor(f), j = (i + 1) % n, u = f - i;
+  qa.fromArray(v, i * 4); qb.fromArray(v, j * 4);
+  return alvo.copy(qa).slerp(qb, u);
+}
+
 let estiloAtual = null;
 function aplicarPose(nome, dt) {
   let pose, k = Math.min(1, dt * 4), desce = 0;
@@ -411,9 +429,14 @@ function aplicarPose(nome, dt) {
     estiloAtual = null;
   }
   const sentada = nome === "sentada" || nome === "dormindo";
-  for (const osso of OSSOS) {
+  const anim = animDaPose(nome);
+  vrm.comAnimacao = !!anim;
+  const lista = anim ? new Set([...OSSOS, ...Object.keys(anim.ossos)]) : OSSOS;
+  const tAnim = agora();
+  for (const osso of lista) {
     const no = vrm.humanoid.getNormalizedBoneNode(osso);
     if (!no) continue;
+    if (anim && amostra(anim, osso, tAnim, quat)) { no.quaternion.slerp(quat, Math.min(1, dt * 8)); continue; }
     const r = Array.isArray(pose[osso]) ? pose[osso] : [0, 0, 0];
     no.quaternion.slerp(quat.setFromEuler(euler.set(r[0], r[1], r[2])), k);
   }
@@ -462,12 +485,12 @@ function animar(dt, t) {
   aplicarPose(nome, dt);
   const H = (n) => vrm.humanoid.getNormalizedBoneNode(n);
   const danca = nome === "danca";
-  if (!danca) {
+  if (!danca && !vrm.comAnimacao) {
     H("chest").rotation.x = Math.sin(t * 1.3) * 0.035;      // respiração
     H("spine").rotation.z = Math.sin(t * 0.5) * 0.03;
     H("hips").rotation.z = Math.sin(t * 0.37) * 0.02;  // troca de apoio do peso
-    if (nome !== "dormindo" && t - estado.ultimoMouse > 8) gestoNatural(dt, t, H);
   }
+  if (!danca && nome !== "dormindo" && t - estado.ultimoMouse > 8) gestoNatural(dt, t, H);
   if (nome === "acenando") H("rightLowerArm").rotation.y = Math.sin(t * 7) * 0.35;
 
   // olhar e cabeça seguem o mouse (ou passeiam devagar se o mouse está parado)
