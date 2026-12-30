@@ -121,6 +121,8 @@ const POSES = {
     leftUpperArm: [0, 0, -1.25], rightUpperArm: [0, 0, 1.25],
     leftLowerArm: [0, -0.25, 0], rightLowerArm: [0, 0.25, 0],
     leftHand: [0, 0, -0.1], rightHand: [0, 0, 0.1],
+    // dedos levemente dobrados: mão relaxada em vez de "raquete"
+    leftIndexProximal: [0, 0, -0.240], leftIndexIntermediate: [0, 0, -0.336], leftIndexDistal: [0, 0, -0.240], leftMiddleProximal: [0, 0, -0.300], leftMiddleIntermediate: [0, 0, -0.420], leftMiddleDistal: [0, 0, -0.300], leftRingProximal: [0, 0, -0.345], leftRingIntermediate: [0, 0, -0.483], leftRingDistal: [0, 0, -0.345], leftLittleProximal: [0, 0, -0.390], leftLittleIntermediate: [0, 0, -0.546], leftLittleDistal: [0, 0, -0.390], leftThumbProximal: [0, 0.25, -0.10], leftThumbDistal: [0, 0.20, 0], rightIndexProximal: [0, 0, 0.240], rightIndexIntermediate: [0, 0, 0.336], rightIndexDistal: [0, 0, 0.240], rightMiddleProximal: [0, 0, 0.300], rightMiddleIntermediate: [0, 0, 0.420], rightMiddleDistal: [0, 0, 0.300], rightRingProximal: [0, 0, 0.345], rightRingIntermediate: [0, 0, 0.483], rightRingDistal: [0, 0, 0.345], rightLittleProximal: [0, 0, 0.390], rightLittleIntermediate: [0, 0, 0.546], rightLittleDistal: [0, 0, 0.390], rightThumbProximal: [0, -0.25, 0.10], rightThumbDistal: [0, -0.20, 0],
   },
   maos_juntas: {
     leftUpperArm: [-0.3, 0, -1.32], rightUpperArm: [-0.3, 0, 1.32],
@@ -284,8 +286,8 @@ function vestir(v) {
 
   // colete de couro aberto na frente (com cadarço)
   const peito = pos(ossoPeito), quadril = pos("hips");
-  const altColete = peito.y - quadril.y + 0.1;
-  const colete = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.165, altColete, 20, 1, true, 0.42, Math.PI * 2 - 0.84), M.couro);
+  const altColete = peito.y - quadril.y + 0.02; // não passa dos ombros
+  const colete = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.172, altColete, 20, 1, true, 0.42, Math.PI * 2 - 0.84), M.couro);
   colete.scale.z = 0.8;
   colete.position.set(peito.x, quadril.y + 0.07 + altColete / 2, peito.z - 0.005);
   prender(ossoPeito, colete);
@@ -315,7 +317,7 @@ function vestir(v) {
   // casaco longo marrom, aberto na frente (deixa ver as pernas)
   const pe = pos("leftFoot");
   const altCasaco = quadril.y - pe.y - 0.12;
-  const gc = new THREE.CylinderGeometry(0.15, 0.26, altCasaco, 26, 5, true, 0.75, Math.PI * 2 - 1.5);
+  const gc = new THREE.CylinderGeometry(0.178, 0.27, altCasaco, 26, 5, true, 0.75, Math.PI * 2 - 1.5);
   const p = gc.attributes.position;
   for (let i = 0; i < p.count; i++) { // dobras do tecido
     const ang = Math.atan2(p.getX(i), p.getZ(i));
@@ -507,6 +509,12 @@ function animar(dt, t) {
   ex.setValue("oh", estado.falando ? Math.max(0, Math.sin(t * 7.3)) * 0.3 : 0);
   vrm.estrela.material.color.setHSL(0.53, 0.8, (estado.pensando ? 0.75 : 0.88) + Math.sin(t * (estado.pensando ? 8 : 2)) * 0.08);
   soltarArticulacoes(t, H, nome);
+  if (vrm.casaco) {
+    const dz = danca ? Math.sin(t * 4) * 0.05 : Math.sin(t * 0.37 - 0.6) * 0.03 + Math.sin(t * 1.1) * 0.008;
+    const dx = Math.sin(t * 0.8) * 0.012 + (estado.dentro ? 0.01 : 0);
+    vrm.casaco.rotation.z += (dz - vrm.casaco.rotation.z) * Math.min(1, dt * 3);
+    vrm.casaco.rotation.x += (dx - vrm.casaco.rotation.x) * Math.min(1, dt * 3);
+  }
 }
 
 // ---------- mouse ----------
