@@ -1,4 +1,7 @@
-// Cópia da janela do PC (app/ui/olinpy3d.js) para a página do celular: toque no lugar do mouse e progresso do download.
+// FONTE ÚNICA da Olinpy 3D: ~/olinpy-assistente/olinpy3d/olinpy3d.js
+// Não edite as cópias (app/ui, pagina/site3d, app_celular): edite aqui e rode `olinpy sincronizar-3d`.
+// Cada lugar se configura antes de carregar este arquivo, por exemplo: <script>window.OLINPY3D = { pc: true }</script>
+const CFG = { pc: false, ...(window.OLINPY3D || {}) };
 // Olinpy 3D — modelo VRM (© pixiv, VRM Public License 1.0) com visual de aventureira ruiva,
 // orelhas élficas, poses por horário e interação com o mouse. Ajustado para o Celeron:
 // texturas reduzidas no arquivo (3d/olinpy.vrm), sem contornos extras, resolução 80%,
@@ -8,8 +11,9 @@ import * as THREE from "three";
 import { GLTFLoader } from "./3d/jsm/loaders/GLTFLoader.js";
 import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
 
-const QUALIDADE = Math.min(window.devicePixelRatio || 1, 1.5); // celular: nítido sem pesar (no PC é 0.62)     // fração da resolução: menos pixels por quadro = dá para ter mais quadros (movimento mais suave)
-const FPS_PARADA = 30, FPS_DORMINDO = 15, FPS_ATIVA = 45, FPS_SEM_FOCO = 30; // celular aguenta bem mais que o Celeron
+// fração da resolução: menos pixels por quadro = mais quadros. PC (Celeron): 0,62; celular: nítido sem pesar
+const QUALIDADE = CFG.qualidade ?? (CFG.pc ? 0.62 : Math.min(window.devicePixelRatio || 1, 1.5));
+const [FPS_PARADA, FPS_DORMINDO, FPS_ATIVA, FPS_SEM_FOCO] = CFG.fps ?? (CFG.pc ? [16, 6, 26, 10] : [30, 15, 45, 30]);
 
 const canvas = document.getElementById("olinpy3d");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
@@ -431,7 +435,7 @@ function aplicarPose(nome, dt) {
   const sentada = nome === "sentada" || nome === "dormindo";
   const anim = animDaPose(nome);
   vrm.comAnimacao = !!anim;
-  const lista = anim ? new Set([...OSSOS, ...Object.keys(anim.ossos)]) : OSSOS;
+  const lista = anim ? (anim._lista ||= [...new Set([...OSSOS, ...Object.keys(anim.ossos)])]) : OSSOS; // calculada uma vez só
   const tAnim = agora();
   for (const osso of lista) {
     const no = vrm.humanoid.getNormalizedBoneNode(osso);
@@ -556,7 +560,7 @@ canvas.addEventListener("mouseleave", () => { estado.dentro = false; });
 const FRASES = [
   "Oi, Dr. Alexandre! 😄", "Ei, isso faz cócegas! 😆", "Pronta pra trabalhar, chefe! 🦾",
   "Precisa de alguma coisa? Tô aqui!", "Quer que eu toque um Projeto Sola? 🎵",
-  "Tá me cutucando, é? 😄", "Bora licenciar umas filiais? 📋", "Reator a 100%! ⚡",
+  CFG.pc ? "Cuidado com esse mouse, hein! 😄" : "Tá me cutucando, é? 😄", "Bora licenciar umas filiais? 📋", "Reator a 100%! ⚡",
 ];
 let ultimaFrase = -1;
 canvas.addEventListener("click", () => {
@@ -592,7 +596,7 @@ function proximoQuadro() {
   parado = false;
   const t = agora();
   const ativa = estado.falando || estado.pensando || estado.dentro || dancando() || t - estado.ultimoMouse < 3 || t < estado.reacaoAte;
-  const foco = true; // dentro do app do Claude a página nunca tem "foco": usamos só document.hidden
+  const foco = CFG.pc ? document.hasFocus() : true; // na web (app do Claude, celular) a página nem sempre tem "foco": vale só document.hidden
   // sem foco (ele está em outro programa): no máximo 6 fps, mesmo dançando – ninguém está olhando de perto
   const fps = !foco ? (ativa ? FPS_SEM_FOCO : FPS_DORMINDO) : ativa ? FPS_ATIVA : escolherPose() === "dormindo" ? FPS_DORMINDO : FPS_PARADA;
   setTimeout(() => requestAnimationFrame(quadro), 1000 / fps);
@@ -604,8 +608,14 @@ function quadro() {
     animar(dt, agora());
     atualizarParticulas(dt, agora());
     // física do cabelo em passos curtos: balança macio mesmo com poucos quadros por segundo
+    // (só a física repete; corpo, olhar e expressões são atualizados uma vez por quadro)
     const passos = Math.min(4, Math.ceil(dt / (1 / 40)));
-    for (let i = 0; i < passos; i++) vrm.update(dt / passos);
+    vrm.humanoid.update();
+    vrm.lookAt?.update(dt);
+    vrm.expressionManager?.update();
+    vrm.nodeConstraintManager?.update();
+    for (let i = 0; i < passos; i++) vrm.springBoneManager?.update(dt / passos);
+    vrm.materials?.forEach((m) => m.update?.(dt));
     renderer.render(scene, camera);
   }
   proximoQuadro();
