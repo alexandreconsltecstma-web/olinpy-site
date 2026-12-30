@@ -1,5 +1,5 @@
 {
- "atualizado": "30/12/2026 15:56",
+ "atualizado": "30/12/2026 20:43",
  "canais": [
   {
    "nome": "Shorts do YouTube",
@@ -9,12 +9,12 @@
   {
    "nome": "Vídeo longo",
    "estado": "ok",
-   "quando": "29/12 18:33"
+   "quando": "30/12 17:53"
   },
   {
    "nome": "Reel ambiental",
    "estado": "ok",
-   "quando": "30/12 12:58"
+   "quando": "30/12 18:38"
   },
   {
    "nome": "Capi no Instagram",
@@ -33,6 +33,12 @@
   }
  ],
  "estudos": [
+  {
+   "autor": "Augustus Nicodemus",
+   "titulo": "Mordecai é Honrado, Hamã é Humilhado | Ester 6 | Augustus Nicodemus",
+   "link": "https://www.youtube.com/watch?v=FttowlQTlgs",
+   "data": "30/12"
+  },
   {
    "autor": "Hernandes Dias Lopes",
    "titulo": "O PERIGO QUE DESTRÓI SUA FAMÍLIA - HERNANDES DIAS LOPES",
@@ -104,12 +110,6 @@
    "titulo": "Ó Noite Santa | Lucca Elias e Caettano | Ouça, É Natal!",
    "link": "https://www.youtube.com/watch?v=MJL3a1NNVgo",
    "data": "25/12"
-  },
-  {
-   "autor": "Augustus Nicodemus",
-   "titulo": "Como Você Pode Aproveitar o Natal | Augustus Nicodemus",
-   "link": "https://www.youtube.com/watch?v=D6mlfDobboQ",
-   "data": "24/12"
   },
   {
    "autor": "IPB",
