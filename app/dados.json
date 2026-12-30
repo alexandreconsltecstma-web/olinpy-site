@@ -1,10 +1,10 @@
 {
- "atualizado": "30/12/2026 13:44",
+ "atualizado": "30/12/2026 14:09",
  "canais": [
   {
    "nome": "Shorts do YouTube",
-   "estado": "ok",
-   "quando": "29/12 22:52"
+   "estado": "rodando",
+   "quando": "30/12 14:00"
   },
   {
    "nome": "Vídeo longo",
@@ -23,8 +23,8 @@
   },
   {
    "nome": "Ilustrações da Capi",
-   "estado": "ok",
-   "quando": "30/12 03:50"
+   "estado": "rodando",
+   "quando": "30/12 14:08"
   },
   {
    "nome": "Desenhos no Kaggle",
