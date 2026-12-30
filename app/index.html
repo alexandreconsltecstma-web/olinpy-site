@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Olinpy do Dr. Alexandre</title>
+<meta name="theme-color" content="#071015">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+:root{color-scheme:dark;--fundo:#071015;--sup:#0d1a20;--sup2:#10232a;--linha:#1d3038;--texto:#e7efee;--suave:#93a9ab;
+  --verde:#3fd6a4;--ouro:#d9a944;--alerta:#ef7b70;--display:"Exo 2","Segoe UI",system-ui,sans-serif;--ciano:#38e1ff;--corpo:"Nunito Sans","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:
+  radial-gradient(900px 520px at 15% -10%,rgba(56,225,255,.13),transparent 60%),
+  radial-gradient(700px 500px at 100% 10%,rgba(63,214,164,.10),transparent 60%),
+  linear-gradient(rgba(56,225,255,.045) 1px,transparent 1px) 0 0/28px 28px,
+  linear-gradient(90deg,rgba(56,225,255,.045) 1px,transparent 1px) 0 0/28px 28px,var(--fundo);background-attachment:fixed;color:var(--texto);font:16px/1.55 var(--corpo);overflow-x:clip;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+a{color:inherit}
+.pagina{max-width:1100px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:28px}
+
+/* palco: a Olinpy em 3D com a saudação */
+.palco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:stretch}
+.figura{position:relative;height:min(58vh,560px);min-height:360px;border-radius:20px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 88%,#1a3a3a 0%,#0e2026 45%,var(--fundo) 80%);border:1px solid var(--linha)}
+.figura{border-color:rgba(56,225,255,.28);box-shadow:0 0 0 1px rgba(56,225,255,.06) inset,0 20px 60px -20px rgba(56,225,255,.25)}
+.figura::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.anel{position:absolute;left:50%;bottom:4%;width:62%;aspect-ratio:1;transform:translateX(-50%) rotateX(76deg);border-radius:50%;
+  border:2px solid rgba(56,225,255,.55);box-shadow:0 0 18px rgba(56,225,255,.45),inset 0 0 18px rgba(56,225,255,.3);pointer-events:none}
+.anel.b{width:46%;border-style:dashed;border-color:rgba(63,214,164,.6);animation:girar 14s linear infinite}
+.anel.c{width:78%;border-width:1px;opacity:.45;animation:pulsar 3.2s ease-in-out infinite}
+@keyframes girar{to{transform:translateX(-50%) rotateX(76deg) rotate(360deg)}}
+@keyframes pulsar{50%{opacity:.15;width:84%}}
+.feixe{position:absolute;left:50%;bottom:6%;width:40%;height:70%;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(to top,rgba(56,225,255,.16),transparent 75%);clip-path:polygon(10% 100%,90% 100%,70% 0,30% 0)}
+.cantos{position:absolute;inset:10px;z-index:2;pointer-events:none;
+  background:linear-gradient(var(--ciano),var(--ciano)) 0 0/18px 2px,linear-gradient(var(--ciano),var(--ciano)) 0 0/2px 18px,
+  linear-gradient(var(--ciano),var(--ciano)) 100% 0/18px 2px,linear-gradient(var(--ciano),var(--ciano)) 100% 0/2px 18px,
+  linear-gradient(var(--ciano),var(--ciano)) 0 100%/18px 2px,linear-gradient(var(--ciano),var(--ciano)) 0 100%/2px 18px,
+  linear-gradient(var(--ciano),var(--ciano)) 100% 100%/18px 2px,linear-gradient(var(--ciano),var(--ciano)) 100% 100%/2px 18px;
+  background-repeat:no-repeat;opacity:.8}
+.hud{position:absolute;z-index:3;top:14px;right:14px;text-align:right;font:600 12px/1.4 var(--display);color:var(--ciano);pointer-events:none;text-shadow:0 0 8px rgba(56,225,255,.6)}
+.hud b{display:block;font-size:20px;color:var(--texto);font-variant-numeric:tabular-nums}
+#olinpy3d{position:relative;z-index:1;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s;cursor:pointer;touch-action:pan-y}
+#olinpy3d.pronta{opacity:1}
+#figura{position:absolute;inset:0;z-index:1}
+#figura svg{width:100%;height:100%;display:block}
+.olinpy2d .so-sentada,.olinpy2d .braco,.olinpy2d .olhos-fechados,.olinpy2d .boca-aberta{display:none}
+.olinpy2d.sentada .so-sentada{display:inline}.olinpy2d.sentada .so-empe{display:none}
+.carregando{position:absolute;inset:auto 16px 18px;z-index:2;color:var(--suave);font-size:13px;text-align:center}
+.carregando i{display:block;height:4px;margin-top:6px;border-radius:4px;background:var(--linha);overflow:hidden}
+.carregando i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--verde),var(--ciano));box-shadow:0 0 10px var(--ciano);transition:width .3s}
+#olinpy3d.pronta~.carregando{display:none}
+.pose{position:absolute;z-index:3;backdrop-filter:blur(6px);top:12px;left:12px;display:flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;
+  background:rgba(7,12,18,.65);border:1px solid var(--linha);font-size:13px;color:var(--suave);pointer-events:none}
+.pose i{width:7px;height:7px;border-radius:50%;background:var(--verde);box-shadow:0 0 8px var(--verde);animation:piscar 1.6s ease-in-out infinite}
+@keyframes piscar{50%{opacity:.35}}
+.balao{position:absolute;z-index:3;bottom:16px;left:50%;transform:translate(-50%,6px);max-width:86%;box-shadow:0 6px 20px rgba(0,0,0,.4);padding:9px 14px;border-radius:14px;
+  background:var(--texto);color:var(--fundo);font-weight:700;font-size:15px;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.balao.mostrar{opacity:1;transform:translate(-50%,0)}
+
+.oi{display:flex;flex-direction:column;justify-content:center;gap:18px}
+.oi h1{margin:0;font:700 clamp(32px,5vw,50px)/1.05 var(--display);color:var(--texto)}
+.oi h1 span{background:linear-gradient(90deg,var(--verde),var(--ciano));-webkit-background-clip:text;background-clip:text;color:transparent}
+.oi p{margin:0;color:var(--suave)}
+.versiculo{border-left:3px solid var(--ouro);background:linear-gradient(90deg,rgba(217,169,68,.08),transparent);border-radius:0 10px 10px 0;padding:4px 0 4px 12px;color:var(--texto);font-size:15px}
+.versiculo small{display:block;color:var(--ouro);font-weight:700;margin-top:2px}
+.numeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.numeros a{display:block;text-decoration:none;background:linear-gradient(160deg,rgba(56,225,255,.07),rgba(13,26,32,.85) 45%);backdrop-filter:blur(8px);border:1px solid rgba(56,225,255,.18);transition:border-color .2s,box-shadow .2s;border-radius:14px;padding:12px 14px}
+.numeros a:focus-visible{outline:2px solid var(--verde)}
+.numeros a:hover{border-color:var(--ciano);box-shadow:0 0 22px -6px rgba(56,225,255,.6)}
+.numeros b{display:block;font:800 34px/1.1 var(--display);text-shadow:0 0 14px currentColor;font-variant-numeric:tabular-nums}
+.numeros small{color:var(--suave);font-size:13px}
+.numeros .verde b{color:var(--verde)}.numeros .ouro b{color:var(--ouro)}.numeros .alerta b{color:var(--alerta)}
+
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+nav a,.instalar{flex:none;text-decoration:none;color:var(--suave);background:rgba(13,26,32,.7);backdrop-filter:blur(6px);font-weight:700;font-size:14px;padding:10px 16px;border:1px solid var(--linha);border-radius:999px;min-height:44px;display:flex;align-items:center}
+.instalar{font:700 14px var(--corpo);color:var(--fundo)!important;background:linear-gradient(90deg,var(--verde),var(--ciano))!important;border:0!important;cursor:pointer}
+nav a:hover,nav a:focus-visible{color:var(--texto);border-color:var(--ciano);box-shadow:0 0 16px -4px rgba(56,225,255,.6);outline:none}
+
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+h2{margin:0;font:700 22px/1.2 var(--display);color:var(--texto);display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--ciano);box-shadow:0 0 10px var(--ciano);transform:rotate(45deg)}
+.sub{margin:-8px 0 0;color:var(--suave);font-size:14px}
+
+.canais{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.canal{background:linear-gradient(160deg,rgba(56,225,255,.07),rgba(13,26,32,.85) 45%);backdrop-filter:blur(8px);border:1px solid rgba(56,225,255,.18);position:relative;overflow:hidden;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.canal .icone{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(63,214,164,.14);color:var(--verde);box-shadow:0 0 12px rgba(63,214,164,.45)}
+.canal::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--verde),transparent);opacity:.7}
+.canal.falhou::after{background:linear-gradient(90deg,transparent,var(--alerta),transparent)}
+.canal.falhou .icone{background:rgba(239,123,112,.15);color:var(--alerta)}
+.canal.rodando .icone{background:rgba(217,169,68,.15);color:var(--ouro)}
+.canal .icone svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.canal b{font-size:15px}
+.canal small{color:var(--suave);font-size:13px}
+
+ul.lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--linha)}
+ul.lista li{display:flex;gap:12px;align-items:baseline;padding:12px 2px;border-bottom:1px solid var(--linha)}
+ul.lista .tit{flex:1;overflow-wrap:anywhere}
+ul.lista .tit small{display:block;color:var(--suave);font-size:13px}
+ul.lista a{text-decoration:none;font-weight:700}
+ul.lista a:hover,ul.lista a:focus-visible{color:var(--verde);text-decoration:underline;outline:none}
+.titulo-video::first-letter{text-transform:uppercase}
+.selo{flex:none;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;color:var(--ouro);border:1px solid currentColor}
+.selo.ok{color:var(--verde)}
+.mais{align-self:flex-start;font:700 14px var(--corpo);color:var(--verde);background:none;border:1px solid var(--linha);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.filtros button{flex:none;font:700 13px var(--corpo);color:var(--suave);background:none;border:1px solid var(--linha);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.filtros button[aria-pressed=true]{color:var(--fundo);background:var(--verde);border-color:var(--verde)}
+.filtros button:focus-visible,.mais:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.filiais{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.filiais div{background:linear-gradient(160deg,rgba(56,225,255,.07),rgba(13,26,32,.85) 45%);backdrop-filter:blur(8px);border:1px solid rgba(56,225,255,.18);border-radius:12px;padding:10px 12px}
+.filiais b{display:block;font-size:14px;text-transform:capitalize}
+.filiais small{color:var(--suave);font-size:13px}
+.filiais em{font-style:normal;color:var(--alerta);font-weight:700}
+.vazio{color:var(--suave);background:var(--sup);border:1px dashed var(--linha);border-radius:14px;padding:18px;text-align:center}
+footer{color:var(--suave);font-size:13px;border-top:1px solid var(--linha);padding-top:14px}
+code{overflow-wrap:anywhere}
+
+@media(max-width:760px){
+  .palco{grid-template-columns:minmax(0,1fr);gap:16px}
+  .figura{height:min(52vh,460px);min-height:320px}
+  .numeros b{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){#olinpy3d,.balao{transition:none}.anel,.pose i{animation:none}}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <div class="palco">
+    <div class="figura" id="caixa-figura">
+      <div class="feixe"></div><div class="anel c"></div><div class="anel"></div><div class="anel b"></div>
+      <div class="cantos"></div>
+      <div class="pose"><i></i><span id="pose">Olinpy</span></div>
+      <div class="hud"><b id="relogio">--:--</b><span id="hud-status">Sistemas online</span></div>
+      <div class="balao" id="balao" aria-live="polite"></div>
+      <canvas id="olinpy3d" title="Toque em mim!"></canvas>
+      <div id="figura" hidden></div>
+      <div class="carregando" id="carregando">Chamando a Olinpy… <span id="pct"></span><i><b id="barra"></b></i></div>
+    </div>
+    <div class="oi">
+      <h1><span id="periodo">Olá</span>, Dr. Alexandre</h1>
+      <p id="atualizado">Esperando o resumo da Olinpy…</p>
+      <div class="versiculo" id="versiculo"></div>
+      <div class="numeros">
+        <a href="#canais" class="verde"><b id="n-canais">–</b><small>canais em dia</small></a>
+        <a href="#canais" class="ouro"><b id="n-falhas">–</b><small>precisam de atenção</small></a>
+        <a href="#estudos"><b id="n-estudos">–</b><small>estudos novos</small></a>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Seções"><a href="#canais">Canais</a><a href="#estudos">Estudos</a><button class="instalar" id="instalar" type="button" hidden>Instalar o app</button></nav>
+
+  <section id="canais" aria-labelledby="t-canais">
+    <h2 id="t-canais">Canais automáticos</h2>
+    <p class="sub">Última execução de cada canal no GitHub.</p>
+    <div class="canais" id="lista-canais"><div class="vazio">Os canais aparecem aqui quando a Olinpy mandar o resumo.</div></div>
+  </section>
+
+  <section id="estudos" aria-labelledby="t-estudos">
+    <h2 id="t-estudos">Estudos reformados</h2>
+    <p class="sub">Augustus Nicodemus, Hernandes Dias Lopes, Fiel, Jean Francesco, IPB, CPAJ e Ultimato.</p>
+    <div class="filtros" id="autores" role="group" aria-label="Filtrar por pastor ou ministério"></div>
+    <ul class="lista" id="lista-estudos"><li><span class="tit">Os estudos aparecem aqui quando a Olinpy mandar o resumo.</span></li></ul>
+  </section>
+
+  <footer>App da Olinpy. O GitHub atualiza os dados sozinho a cada 3 horas, sem precisar do PC ligado. Só aparece informação pública (canais e estudos). Os comandos do PC continuam na janela da Olinpy.</footer>
+</div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const txt = (el, t) => { el.textContent = t; return el; };
+const novo = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+let dados = null, autor = "";
+
+// saudação e versículo do dia (referências conferidas; texto da ARA)
+const h = new Date().getHours();
+txt($("#periodo"), h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite");
+const VERSICULOS = [
+  ["Tudo posso naquele que me fortalece.", "Filipenses 4:13"],
+  ["Lâmpada para os meus pés é a tua palavra e, luz para os meus caminhos.", "Salmos 119:105"],
+  ["Confia ao Senhor as tuas obras, e os teus desígnios serão estabelecidos.", "Provérbios 16:3"],
+  ["Tudo quanto fizerdes, fazei-o de todo o coração, como para o Senhor e não para homens.", "Colossenses 3:23"],
+  ["O Senhor é o meu pastor; nada me faltará.", "Salmos 23:1"],
+  ["Ao Senhor pertence a terra e tudo o que nela se contém.", "Salmos 24:1"],
+  ["Sede fortes e corajosos; não temais, nem vos atemorizeis.", "Deuteronômio 31:6"],
+];
+const hoje = new Date(), diaDoAno = Math.floor((hoje - new Date(hoje.getFullYear(), 0, 0)) / 864e5);
+const [vt, vr] = VERSICULOS[diaDoAno % VERSICULOS.length];
+$("#versiculo").append(vt, txt(novo("small"), vr));
+
+const relogio = () => txt($("#relogio"), new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+relogio(); setInterval(relogio, 15000);
+
+// a figura: pose, balão ao tocar, progresso do download e reserva 2D
+const POSES = { maos_juntas: "Em serviço", acenando: "Acenando", sentada: "Descansando", dormindo: "Dormindo · toque para acordar",
+  pensativa: "Pensando", empe: "Em serviço", danca: "Dançando" };
+document.addEventListener("olinpy-pose", (e) => txt($("#pose"), POSES[e.detail] || "Olinpy"));
+let tempoBalao;
+document.addEventListener("olinpy-clique", (e) => {
+  const b = $("#balao"); txt(b, e.detail); b.classList.add("mostrar");
+  clearTimeout(tempoBalao); tempoBalao = setTimeout(() => b.classList.remove("mostrar"), 2600);
+});
+document.addEventListener("olinpy-progresso", (e) => {
+  const { loaded, total } = e.detail || {};
+  const mb = (loaded / 1048576).toFixed(1);
+  if (total) { const p = Math.round(loaded / total * 100); txt($("#pct"), p + "%"); $("#barra").style.width = p + "%"; }
+  else txt($("#pct"), mb + " MB");
+});
+function usar2D() {
+  if (window.figura2dCarregada) return; window.figura2dCarregada = true;
+  $("#olinpy3d")?.remove(); $("#carregando")?.remove(); $("#figura").hidden = false;
+  const s = document.createElement("script"); s.src = "olinpy2d.js"; document.body.appendChild(s);
+}
+document.addEventListener("olinpy-sem-3d", usar2D);
+try { if (!document.createElement("canvas").getContext("webgl2")) usar2D(); } catch (e) { usar2D(); }
+// fora da tela, a Olinpy para de desenhar (bateria)
+const io = new IntersectionObserver(([v]) => window.figura?.pausar?.(!v.isIntersecting));
+io.observe($("#caixa-figura"));
+document.addEventListener("visibilitychange", () => window.figura?.pausar?.(document.hidden));
+
+const ICONES = {
+  ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  falhou: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  rodando: '<svg viewBox="0 0 24 24"><path d="M12 6v6l4 2"/></svg>',
+};
+
+function linha(titulo, sub, href, selo) {
+  const li = novo("li"), tit = novo("span", "tit");
+  const nome = href ? novo("a") : novo("span", "titulo-video");
+  if (href && /^https:\/\/www\.youtube\.com\//.test(href)) { nome.href = href; nome.target = "_blank"; nome.rel = "noopener"; }
+  tit.append(txt(nome, titulo), txt(novo("small"), sub)); li.append(tit);
+  if (selo) li.append(selo);
+  return li;
+}
+
+function desenharCanais(lista) {
+  const caixa = $("#lista-canais"); caixa.replaceChildren();
+  if (!lista.length) { caixa.append(txt(novo("div", "vazio"), "Sem a situação dos canais neste resumo.")); txt($("#n-canais"), "–"); return; }
+  lista.forEach((c) => {
+    const tipo = c.estado === "ok" ? "ok" : c.estado === "rodando" ? "rodando" : "falhou";
+    const card = novo("div", "canal " + tipo), ic = novo("span", "icone");
+    ic.innerHTML = ICONES[tipo];
+    const situacao = tipo === "ok" ? "em dia" : tipo === "rodando" ? "rodando agora" : "a última falhou";
+    card.append(ic, txt(novo("b"), c.nome), txt(novo("small"), `${situacao} · ${c.quando}`));
+    caixa.append(card);
+  });
+  const emDia = lista.filter((c) => c.estado === "ok").length;
+  txt($("#n-canais"), `${emDia}/${lista.length}`);
+  txt($("#hud-status"), emDia === lista.length ? "Todos os canais online" : `${lista.length - emDia} canal com atenção`);
+  txt($("#n-falhas"), lista.length - emDia);
+}
+
+function desenharEstudos() {
+  const lista = $("#lista-estudos"); lista.replaceChildren();
+  const itens = dados.estudos.filter((v) => !autor || v.autor === autor);
+  itens.forEach((v) => lista.append(linha(v.titulo, `${v.autor} · ${v.data}`, v.link)));
+  if (!itens.length) lista.append(linha("Nenhum estudo dessa fonte no resumo.", ""));
+  $("#autores").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.autor === autor)));
+}
+
+function desenhar(d) {
+  dados = d;
+  txt($("#atualizado"), `Resumo de ${d.atualizado}`);
+  const [dd, mm] = [hoje.getDate(), hoje.getMonth() + 1];
+  const recente = (v) => { const [a, b] = String(v.data).split("/").map(Number); return ((mm - b + 12) % 12) * 31 + (dd - a) <= 3; };
+  txt($("#n-estudos"), d.estudos.filter(recente).length);
+  desenharCanais(d.canais || []);
+
+  const au = $("#autores"); au.replaceChildren();
+  ["", ...new Set(d.estudos.map((v) => v.autor))].forEach((a) => {
+    const b = txt(novo("button"), a || "Todos"); b.type = "button"; b.dataset.autor = a;
+    b.onclick = () => { autor = a; desenharEstudos(); }; au.append(b);
+  });
+  desenharEstudos();
+
+}
+
+async function carregar() {
+  try {
+    const r = await fetch("dados.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json(); localStorage.setItem("olinpy-dados", JSON.stringify(d)); desenhar(d);
+  } catch (err) {
+    let guardado = null; try { guardado = JSON.parse(localStorage.getItem("olinpy-dados")); } catch (e) {}
+    if (guardado) { desenhar(guardado); txt($("#atualizado"), `Sem internet · mostrando o resumo de ${guardado.atualizado}`); }
+    else txt($("#atualizado"), "Sem internet agora. Abra de novo quando tiver sinal.");
+  }
+}
+carregar();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) carregar(); });
+
+// app instalável: botão "Instalar o app" (Chrome do Android) e funcionamento sem internet
+let pedidoInstalar = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); pedidoInstalar = e; $("#instalar").hidden = false; });
+$("#instalar").onclick = async () => { if (!pedidoInstalar) return; pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; $("#instalar").hidden = true; };
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+<script type="importmap">
+{ "imports": { "three": "./3d/three.module.min.js", "@pixiv/three-vrm": "./3d/three-vrm.module.min.js" } }
+</script>
+<script type="module" src="olinpy3d.js"></script>
+</body>
+</html>
