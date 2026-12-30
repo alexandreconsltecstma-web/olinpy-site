@@ -1,5 +1,5 @@
 {
- "atualizado": "30/12/2026 14:09",
+ "atualizado": "30/12/2026 14:13",
  "canais": [
   {
    "nome": "Shorts do YouTube",
@@ -23,7 +23,7 @@
   },
   {
    "nome": "Ilustrações da Capi",
-   "estado": "rodando",
+   "estado": "ok",
    "quando": "30/12 14:08"
   },
   {
