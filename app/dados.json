@@ -1,9 +1,9 @@
 {
- "atualizado": "30/12/2026 14:13",
+ "atualizado": "30/12/2026 14:29",
  "canais": [
   {
    "nome": "Shorts do YouTube",
-   "estado": "rodando",
+   "estado": "ok",
    "quando": "30/12 14:00"
   },
   {
