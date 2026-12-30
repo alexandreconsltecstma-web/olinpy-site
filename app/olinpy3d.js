@@ -449,6 +449,7 @@ function soltarArticulacoes(t, H, nome) {
   }
 }
 
+const sacada = { x: 0, y: 0, ate: 0 };
 function animar(dt, t) {
   desfazerSolto();
   const nome = escolherPose();
@@ -471,7 +472,9 @@ function animar(dt, t) {
   const ativo = t - estado.ultimoMouse < 8;
   const mx = ativo ? mouse.x : Math.sin(t * 0.3) * 0.28 + Math.sin(t * 0.83) * 0.08, my = ativo ? mouse.y : 0;
   const cabecaY = vrm.medidas.topo - 0.12 + vrm.scene.position.y;
-  alvoOlhar.position.lerp(destino.set(mx * 1.3, cabecaY + my * 0.7, 1.4), 0.25);
+  // sacadas: os olhos dão pulinhos rápidos de vez em quando, como gente de verdade (estilo VTuber)
+  if (t > sacada.ate) { sacada.x = (Math.random() - 0.5) * 0.18; sacada.y = (Math.random() - 0.5) * 0.1; sacada.ate = t + 0.4 + Math.random() * 2.2; }
+  alvoOlhar.position.lerp(destino.set(mx * 1.3 + sacada.x, cabecaY + my * 0.7 + sacada.y, 1.4), 0.45);
   if (nome !== "dormindo" && !danca) {
     // o corpo todo acompanha o cursor, em cascata: olhos > cabeça > pescoço > tronco > quadril
     const k = 1 - Math.exp(-dt * (ativo ? 7 : 3));            // suave em qualquer fps
@@ -493,7 +496,7 @@ function animar(dt, t) {
   // expressões
   const ex = vrm.expressionManager;
   proximaPiscada -= dt;
-  if (proximaPiscada < 0) { piscando = 0.15; proximaPiscada = 2 + Math.random() * 4; }
+  if (proximaPiscada < 0) { piscando = 0.15; proximaPiscada = Math.random() < 0.2 ? 0.3 : 2 + Math.random() * 4; } // às vezes pisca duas vezes
   piscando = Math.max(0, piscando - dt);
   const louvando = danca && estiloAtual === "louvor";
   ex.setValue("blink", nome === "dormindo" ? 1 : louvando ? 0.6 : piscando > 0 ? 1 : 0);
@@ -569,7 +572,9 @@ function quadro() {
     if (canvas.width !== Math.floor(canvas.clientWidth * QUALIDADE)) ajustarTamanho(); // painel mudou de tamanho
     animar(dt, agora());
     atualizarParticulas(dt, agora());
-    vrm.update(dt);
+    // física do cabelo em passos curtos: balança macio mesmo com poucos quadros por segundo
+    const passos = Math.min(4, Math.ceil(dt / (1 / 40)));
+    for (let i = 0; i < passos; i++) vrm.update(dt / passos);
     renderer.render(scene, camera);
   }
   proximoQuadro();
