@@ -138,6 +138,9 @@ code{overflow-wrap:anywhere}
 .msg.ela{align-self:flex-start;background:var(--sup2);border:1px solid var(--linha);border-bottom-left-radius:4px}
 .msg.eu{align-self:flex-end;background:linear-gradient(90deg,rgba(63,214,164,.25),rgba(56,225,255,.2));border-bottom-right-radius:4px}
 .msg.aviso{align-self:center;color:var(--suave);font-size:13px;background:none}
+.rapidos{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+.rapidos button{flex:none;font:600 13px var(--corpo);color:var(--texto);background:rgba(56,225,255,.08);border:1px solid rgba(56,225,255,.3);border-radius:999px;padding:7px 12px;cursor:pointer}
+.rapidos button:active{background:rgba(56,225,255,.2)}
 .digitar{display:flex;gap:8px;margin-top:10px}
 .digitar input{flex:1;min-width:0;font:15px var(--corpo);color:var(--texto);background:var(--fundo);border:1px solid var(--linha);border-radius:12px;padding:11px 12px}
 .digitar input:focus{outline:none;border-color:var(--ciano)}
@@ -182,6 +185,13 @@ code{overflow-wrap:anywhere}
     <h2 id="t-conversa">Conversar com a Olinpy</h2>
     <div class="chat">
       <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="rapidos" id="rapidos">
+        <button type="button" data-p="Como estão os meus canais hoje?">📺 Canais</button>
+        <button type="button" data-p="Quais são os estudos novos? Me diga os 3 mais recentes.">📖 Estudos</button>
+        <button type="button" data-p="Me dá um versículo de ânimo para hoje, com a referência certa.">🙏 Versículo</button>
+        <button type="button" data-p="Me conta uma curiosidade ambiental curtinha e verdadeira.">🌱 Curiosidade</button>
+        <button type="button" data-p="Me conta uma piada leve de meio ambiente ou de geoprocessamento.">😄 Piada</button>
+      </div>
       <form class="digitar" id="form-chat">
         <button class="bt" type="button" id="bt-mic" aria-label="Falar">🎙️</button>
         <input id="pergunta" autocomplete="off" placeholder="Pergunte qualquer coisa…" aria-label="Mensagem">
@@ -412,16 +422,34 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
     const pensando = bolha("…", "ela"); fig()?.pensando(true);
     try {
       const hoje = new Date().toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "short" });
+      let contexto = "";
+      try {
+        const d = JSON.parse(localStorage.getItem("olinpy-dados"));
+        if (d) contexto = " Resumo do app (" + d.atualizado + "). Canais: " + (d.canais || []).map((c) => c.nome + " = " + (c.estado === "ok" ? "em dia" : c.estado) + " (" + c.quando + ")").join("; ") +
+          ". Estudos novos: " + (d.estudos || []).slice(0, 6).map((e) => e.autor + ": " + e.titulo + " (" + e.data + ")").join("; ") + ". Use só esses dados quando ele perguntar de canais ou estudos.";
+      } catch (e) {}
       const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST", headers: { "Authorization": "Bearer " + chave, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: MODELO, temperature: 0.7, max_tokens: 400,
-          messages: [{ role: "system", content: PERSONA + " Agora é " + hoje + "." }, ...historico.slice(-12)] }),
+        body: JSON.stringify({ model: MODELO, temperature: 0.7, max_tokens: 400, stream: true,
+          messages: [{ role: "system", content: PERSONA + " Agora é " + hoje + "." + contexto }, ...historico.slice(-12)] }),
       });
       if (r.status === 401) throw new Error("chave");
       if (r.status === 429) throw new Error("limite");
       if (!r.ok) throw new Error("http " + r.status);
-      const j = await r.json();
-      const resp = (j.choices?.[0]?.message?.content || "").replace(/[*#`_]/g, "").trim() || "Hum, me deu um branco. Pergunta de novo?";
+      // a resposta chega aos poucos (streaming) e já vai aparecendo na tela
+      let texto2 = "", resto = "";
+      const leitor = r.body.getReader(), dec = new TextDecoder();
+      for (;;) {
+        const { value, done } = await leitor.read(); if (done) break;
+        resto += dec.decode(value, { stream: true });
+        const linhas = resto.split("\n"); resto = linhas.pop();
+        for (const l of linhas) {
+          if (!l.startsWith("data: ") || l.includes("[DONE]")) continue;
+          try { texto2 += JSON.parse(l.slice(6)).choices?.[0]?.delta?.content || ""; } catch (e) {}
+        }
+        if (texto2) { fig()?.pensando(false); pensando.textContent = texto2.replace(/[*#`_]/g, ""); $("#msgs").scrollTop = $("#msgs").scrollHeight; }
+      }
+      const resp = texto2.replace(/[*#`_]/g, "").trim() || "Hum, me deu um branco. Pergunta de novo?";
       pensando.textContent = resp; historico.push({ role: "assistant", content: resp });
       localStorage.setItem("olinpy-conversa", JSON.stringify(historico.slice(-30)));
       fig()?.pensando(false); somResposta(); falar(resp);
@@ -460,6 +488,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 
   $("#form-chat").onsubmit = (e) => { e.preventDefault(); const t = $("#pergunta").value; $("#pergunta").value = ""; perguntar(t); };
   $("#bt-mic").onclick = ouvir;
+  document.querySelectorAll("#rapidos button").forEach((b) => { b.onclick = () => perguntar(b.dataset.p); });
   const rotuloVoz = () => { $("#bt-voz").textContent = vozLigada ? "🔊 Voz ligada" : "🔇 Voz desligada"; };
   $("#bt-voz").onclick = () => { vozLigada = !vozLigada; localStorage.setItem("olinpy-voz", vozLigada ? "sim" : "nao"); if (!vozLigada) calar(); rotuloVoz(); };
   $("#bt-limpar").onclick = () => { historico = []; localStorage.removeItem("olinpy-conversa"); calar(); mostrarHistorico(); };
