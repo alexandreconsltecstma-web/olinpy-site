@@ -1,20 +1,20 @@
 {
- "atualizado": "31/12/2026 14:19",
+ "atualizado": "31/12/2026 20:42",
  "canais": [
   {
    "nome": "Shorts do YouTube",
-   "estado": "rodando",
+   "estado": "ok",
    "quando": "31/12 14:13"
   },
   {
    "nome": "Vídeo longo",
    "estado": "ok",
-   "quando": "30/12 17:53"
+   "quando": "31/12 18:03"
   },
   {
    "nome": "Reel ambiental",
    "estado": "ok",
-   "quando": "30/12 18:38"
+   "quando": "31/12 18:30"
   },
   {
    "nome": "Capi no Instagram",
@@ -24,18 +24,18 @@
   {
    "nome": "Ilustrações da Capi",
    "estado": "ok",
-   "quando": "31/12 03:51"
+   "quando": "31/12 14:22"
   },
   {
    "nome": "Desenhos no Kaggle",
    "estado": "ok",
-   "quando": "31/12 04:23"
+   "quando": "31/12 17:14"
   }
  ],
  "estudos": [
   {
    "autor": "Hernandes Dias Lopes",
-   "titulo": "Antes Que 2026 Termine: Rasgue o Coração e Busque Um Avivamento Real! - Hernandes Dias Lopes",
+   "titulo": "COMO VOLTAR À PRESENÇA DE DEUS EM 2027 - HERNANDES DIAS LOPES",
    "link": "https://www.youtube.com/watch?v=a-QO5zevXqs",
    "data": "31/12"
   },
@@ -89,7 +89,7 @@
   },
   {
    "autor": "IPB",
-   "titulo": "VIVENDO UM NOVO TEMPO com Deus - Hernandes Dias Lopes",
+   "titulo": "VIVENDO UM NOVO TEMPO: coragem em Josué 1 - Hernandes Dias Lopes",
    "link": "https://www.youtube.com/watch?v=minXXVAKcn4",
    "data": "27/12"
   },
