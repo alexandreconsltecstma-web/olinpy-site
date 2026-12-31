@@ -1,10 +1,10 @@
 {
- "atualizado": "30/12/2026 20:43",
+ "atualizado": "31/12/2026 03:44",
  "canais": [
   {
    "nome": "Shorts do YouTube",
    "estado": "ok",
-   "quando": "30/12 14:00"
+   "quando": "30/12 22:43"
   },
   {
    "nome": "Vídeo longo",
@@ -19,163 +19,18 @@
   {
    "nome": "Capi no Instagram",
    "estado": "ok",
-   "quando": "29/12 23:58"
+   "quando": "31/12 00:01"
   },
   {
    "nome": "Ilustrações da Capi",
    "estado": "ok",
-   "quando": "30/12 14:08"
+   "quando": "30/12 20:46"
   },
   {
    "nome": "Desenhos no Kaggle",
    "estado": "ok",
-   "quando": "30/12 12:21"
+   "quando": "30/12 21:03"
   }
  ],
- "estudos": [
-  {
-   "autor": "Augustus Nicodemus",
-   "titulo": "Mordecai é Honrado, Hamã é Humilhado | Ester 6 | Augustus Nicodemus",
-   "link": "https://www.youtube.com/watch?v=FttowlQTlgs",
-   "data": "30/12"
-  },
-  {
-   "autor": "Hernandes Dias Lopes",
-   "titulo": "O PERIGO QUE DESTRÓI SUA FAMÍLIA - HERNANDES DIAS LOPES",
-   "link": "https://www.youtube.com/watch?v=bfBkr8aOY9Q",
-   "data": "30/12"
-  },
-  {
-   "autor": "Ministério Fiel",
-   "titulo": "Como Jesus transforma nossos relacionamentos // Filipe Fontes",
-   "link": "https://www.youtube.com/watch?v=PLk38uYJfA4",
-   "data": "30/12"
-  },
-  {
-   "autor": "Augustus Nicodemus",
-   "titulo": "A Morte de João Batista | Marcos 6:14-29 | Augustus Nicodemus",
-   "link": "https://www.youtube.com/watch?v=h8A9UPYjlEo",
-   "data": "29/12"
-  },
-  {
-   "autor": "Hernandes Dias Lopes",
-   "titulo": "ATITUDES PARA UM NOVO ANO - HERNANDES DIAS LOPES",
-   "link": "https://www.youtube.com/watch?v=7Bz0Qpbx5Yo",
-   "data": "29/12"
-  },
-  {
-   "autor": "Hernandes Dias Lopes",
-   "titulo": "COMO RENOVAR SUAS FORÇAS PARA 2027 - HERNANDES DIAS LOPES",
-   "link": "https://www.youtube.com/watch?v=l6REP8T0Z50",
-   "data": "29/12"
-  },
-  {
-   "autor": "Augustus Nicodemus",
-   "titulo": "Por Que Deus Permite que Seu Povo Sofra? | Oseias 5:8-15",
-   "link": "https://www.youtube.com/watch?v=PoDqMMlWJNc",
-   "data": "28/12"
-  },
-  {
-   "autor": "Hernandes Dias Lopes",
-   "titulo": "Descubra as 4 Razões Para Ter Fé e Não Medo em 2027! — Hernandes Dias Lopes",
-   "link": "https://www.youtube.com/watch?v=OOv9LMxqNIk",
-   "data": "28/12"
-  },
-  {
-   "autor": "Ministério Fiel",
-   "titulo": "O que aniquilou nossa teologia da amizade // Filipe Fontes",
-   "link": "https://www.youtube.com/watch?v=obk5hpDvl1c",
-   "data": "28/12"
-  },
-  {
-   "autor": "IPB",
-   "titulo": "VIVENDO UM NOVO TEMPO com Deus - Hernandes Dias Lopes",
-   "link": "https://www.youtube.com/watch?v=minXXVAKcn4",
-   "data": "27/12"
-  },
-  {
-   "autor": "Augustus Nicodemus",
-   "titulo": "O Verdadeiro Significado do Natal | Augustus Nicodemus",
-   "link": "https://www.youtube.com/watch?v=1vxbZYZU9EQ",
-   "data": "25/12"
-  },
-  {
-   "autor": "Ministério Fiel",
-   "titulo": "Se Deus já escolheu quem irá salvar, meu esforço faz diferença? // John Piper Responde",
-   "link": "https://www.youtube.com/watch?v=UIAkeEu4IZ4",
-   "data": "25/12"
-  },
-  {
-   "autor": "IPB",
-   "titulo": "Ó Noite Santa | Lucca Elias e Caettano | Ouça, É Natal!",
-   "link": "https://www.youtube.com/watch?v=MJL3a1NNVgo",
-   "data": "25/12"
-  },
-  {
-   "autor": "IPB",
-   "titulo": "Ó, VINDE ADOREMOS | Thiago Vieira | Ouça, É Natal!",
-   "link": "https://www.youtube.com/watch?v=eKtuTiIod8A",
-   "data": "24/12"
-  },
-  {
-   "autor": "IPB",
-   "titulo": "Justificação pela Fé e PAZ com Deus - Hernandes Dias Lopes",
-   "link": "https://www.youtube.com/watch?v=DzwP7fOZfQA",
-   "data": "24/12"
-  },
-  {
-   "autor": "Ministério Fiel",
-   "titulo": "Como nossas igrejas devem comemorar o Natal? – Rubner Durais | Teologia em Conversa #2",
-   "link": "https://www.youtube.com/watch?v=p5T-tqu_2TE",
-   "data": "23/12"
-  },
-  {
-   "autor": "CPAJ Mackenzie",
-   "titulo": "Devocional CPAJ - O Rei enfrenta o pecado e a morte - Marcos 15.16-39 Rev. Dario Cardoso",
-   "link": "https://www.youtube.com/watch?v=dZYZCfrU09o",
-   "data": "25/11"
-  },
-  {
-   "autor": "CPAJ Mackenzie",
-   "titulo": "Devocional CPAJ - O Rei que toma o lugar do rebelde! - Marcos 15.1-15 Rev. Jonatas Miranda",
-   "link": "https://www.youtube.com/watch?v=sxMMis8ylSM",
-   "data": "18/11"
-  },
-  {
-   "autor": "Editora Ultimato",
-   "titulo": "LIVES ULTIMATO /  T1-02 /  O Discipulado na prática",
-   "link": "https://www.youtube.com/watch?v=cn3cT-MmkkY",
-   "data": "13/11"
-  },
-  {
-   "autor": "CPAJ Mackenzie",
-   "titulo": "Devocional CPAJ - O pastor rejeitado - Marcos.14. 12-72- Rev. Danillo Santos",
-   "link": "https://www.youtube.com/watch?v=PetYNduUPr0",
-   "data": "11/11"
-  },
-  {
-   "autor": "CPAJ Mackenzie",
-   "titulo": "Devocional CPAJ - Jesus o Ungido de Deus  - Marcos.14. 1-11 - Rev. Chun Chung",
-   "link": "https://www.youtube.com/watch?v=OSCbgSnpMY8",
-   "data": "04/11"
-  },
-  {
-   "autor": "Editora Ultimato",
-   "titulo": "Live de despedida SOMOS GRATOS",
-   "link": "https://www.youtube.com/watch?v=Wz8sdctZlCg",
-   "data": "14/03"
-  },
-  {
-   "autor": "Editora Ultimato",
-   "titulo": "ULTIMATO LIVES - Graça e Paz - Marcos Bontempo - Davi Lago - Vanessa Belmonte - Billy Lane",
-   "link": "https://www.youtube.com/watch?v=4vpQ4ouH-wI",
-   "data": "04/02"
-  },
-  {
-   "autor": "Editora Ultimato",
-   "titulo": "LIVES ULTIMATO - O que é VIDA DEVOCIONAL, com Ricardo Barbosa, Luiza Nazareth e Sidney Costa",
-   "link": "https://www.youtube.com/watch?v=MK-d3QS-Ngk",
-   "data": "23/01"
-  }
- ]
+ "estudos": []
 }
