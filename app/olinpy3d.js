@@ -23,7 +23,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 20);
 scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-const sol = new THREE.DirectionalLight(0xfff1d6, 2.2);
+const sol = new THREE.DirectionalLight(0xfff1d6, 1.9);
 sol.position.set(1, 2, 2);
 scene.add(sol);
 const brilhoReator = new THREE.DirectionalLight(0x67e8f9, 0.9); // luz azul vinda do reator (à esquerda)
@@ -97,14 +97,35 @@ function atualizarParticulas(dt, t) {
 }
 
 // Lambert é bem mais barato que o material "Standard" (PBR) e quase igual nesta escala
+function texturaCapa() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+  const g = c.getContext("2d");
+  g.fillStyle = "#4a2f20"; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = "#e6d6bd"; g.fillRect(0, 116, 256, 12);            // barra creme
+  g.fillStyle = "#2e1c13"; g.fillRect(0, 113, 256, 3);             // filete escuro acima da barra
+  g.strokeStyle = "#d9c3a0"; g.fillStyle = "#d9c3a0"; g.lineWidth = 1.6; g.lineCap = "round";
+  for (const x0 of [40, 168]) {                                    // raminho bordado (caule curvo + folhas)
+    g.beginPath(); g.moveTo(x0 - 26, 108); g.quadraticCurveTo(x0, 96, x0 + 4, 70); g.stroke();
+    for (let i = 0; i < 5; i++) {
+      const t = i / 5, x = x0 - 24 + t * 28, y = 106 - t * 34, lado = i % 2 ? 1 : -1;
+      g.beginPath(); g.ellipse(x + lado * 5, y - 2, 5, 2.2, lado * -0.7, 0, Math.PI * 2); g.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 const mat = (cor, extra = {}) => { const { roughness, metalness, ...resto } = extra; return new THREE.MeshLambertMaterial({ color: cor, ...resto }); };
 const M = {
-  couro: mat(0x4a3221, { roughness: 0.6 }),
-  casaco: mat(0x6b4a33, { side: THREE.DoubleSide }),
-  calca: mat(0x2a2420),
-  bota: mat(0x5a3a24, { roughness: 0.55 }),
-  faixa: mat(0xe2d3b5),
-  bracadeira: mat(0x5a3a24, { roughness: 0.55 }),
+  couro: mat(0x2e1c13, { roughness: 0.6 }),          // corset e cinto (marrom bem escuro)
+  casaco: mat(0xffffff, { side: THREE.FrontSide, map: texturaCapa() }), // capa: marrom com barra creme e raminhos bordados
+  forro: mat(0xb9a285, { side: THREE.BackSide }),    // forro creme da capa
+  saia: mat(0x3a2519, { side: THREE.DoubleSide }),
+  avental: mat(0xd8c7ad, { side: THREE.DoubleSide }),
+  calca: mat(0x16110e),                              // meia-calça preta
+  bota: mat(0x3b2418, { roughness: 0.55 }),
+  faixa: mat(0xe3d3b6),
+  bracadeira: mat(0x3b2418, { roughness: 0.55 }),
   pele: mat(0xf5d9c7),
   ouro: mat(0xe7b53c, { metalness: 0.85, roughness: 0.3, emissive: 0x3a2600 }),
   rubi: mat(0xc81e1e, { roughness: 0.25, emissive: 0x3a0000 }),
@@ -113,7 +134,7 @@ const M = {
 };
 
 let vrm = null, banco = null;
-const estado = { pensando: false, falando: false, forcada: null, dentro: false, ultimoMouse: -1e9, reacaoAte: 0, oculta: false };
+const estado = { humor: "serena", pensando: false, falando: false, forcada: null, dentro: false, ultimoMouse: -1e9, reacaoAte: 0, oculta: false };
 const mouse = { x: 0, y: 0 };
 const relogio = new THREE.Clock();
 const inicio = performance.now();
@@ -140,7 +161,15 @@ const POSES = {
   },
   acenando: {
     leftUpperArm: [0, 0, -1.25], leftLowerArm: [0, -0.25, 0],
-    rightUpperArm: [0, 0, -0.35], rightLowerArm: [0, 0, 1.6], rightHand: [0, 0, 0.2],
+    rightShoulder: [0, 0, -0.12],                       // ombro acompanha (sem "quebrar" a axila)
+    rightUpperArm: [-0.15, 0, -0.3], rightLowerArm: [0, 0, -1.45], rightHand: [0, 0, 0.05], // antebraço para cima
+    // mão aberta e relaxada para acenar (dedos quase retos, polegar solto)
+    rightIndexProximal: [0, 0, 0.05], rightIndexIntermediate: [0, 0, 0.08], rightIndexDistal: [0, 0, 0.05],
+    rightMiddleProximal: [0, 0, 0.06], rightMiddleIntermediate: [0, 0, 0.1], rightMiddleDistal: [0, 0, 0.06],
+    rightRingProximal: [0, 0, 0.1], rightRingIntermediate: [0, 0, 0.14], rightRingDistal: [0, 0, 0.08],
+    rightLittleProximal: [0, 0, 0.14], rightLittleIntermediate: [0, 0, 0.18], rightLittleDistal: [0, 0, 0.1],
+    rightThumbProximal: [0, -0.35, 0.05], rightThumbDistal: [0, -0.1, 0],
+    head: [0, 0, -0.06],                                // inclina a cabeça de leve para o lado do aceno
   },
   sentada: {
     spine: [0.08, 0, 0],
@@ -230,6 +259,10 @@ function poseDaHora() {
 
 // ---------- visual: aventureira ruiva com orelhas élficas ----------
 function vestir(v) {
+  // modelo feito pelo Dr. Alexandre no VRoid Mobile (31/12/2026): já vem com vestido, meia-calça e botas próprios
+  let vroid = false;
+  v.scene.traverse((o) => { if (o.isMesh && [].concat(o.material).some((m) => /^F00_/.test(m.name || ""))) vroid = true; });
+  v.vroid = vroid;
   v.scene.traverse((o) => {
     if (!o.isMesh) return;
     for (const m of [].concat(o.material)) {
@@ -239,13 +272,14 @@ function vestir(v) {
       if (m.parametricRimColorFactor) { m.parametricRimColorFactor.setRGB(0.32, 0.5, 0.6); m.parametricRimFresnelPowerFactor = 3.5; m.parametricRimLiftFactor = 0; }
       if (n.startsWith("Hair")) { m.color?.setRGB(1.65, 0.72, 0.42); m.shadeColorFactor?.setRGB(1.1, 0.42, 0.25); }
       if (n.startsWith("EyeIris")) m.color?.setRGB(0.55, 1.15, 0.7);
-      if (n.startsWith("Tops")) { m.color?.setRGB(1.0, 0.93, 0.8); m.shadeColorFactor?.setRGB(0.8, 0.7, 0.55); }
-      if (n.startsWith("Bottoms")) { m.map = null; m.color?.set(0x2a2420); m.shadeColorFactor?.set(0x15110e); m.shadeMultiplyTexture = null; m.needsUpdate = true; }
-      if (n.startsWith("Shoes")) { m.map = null; m.color?.set(0x5a3a24); m.shadeColorFactor?.set(0x2e1f15); m.shadeMultiplyTexture = null; m.needsUpdate = true; }
+      if (n.startsWith("Tops")) { m.color?.setRGB(0.97, 0.9, 0.8); m.shadeColorFactor?.setRGB(0.74, 0.64, 0.52); } // blusa creme
+      if (n.startsWith("FaceSkin") || n.startsWith("Face_")) m.shadeColorFactor?.setRGB(0.93, 0.78, 0.72);          // sombra do rosto suave, sem "lavar"
+      if (n.startsWith("Bottoms")) { m.map = null; m.color?.set(0x16110e); m.shadeColorFactor?.set(0x0b0807); m.shadeMultiplyTexture = null; m.needsUpdate = true; }
+      if (n.startsWith("Shoes")) { m.map = null; m.color?.set(0x3b2418); m.shadeColorFactor?.set(0x1e120c); m.shadeMultiplyTexture = null; m.needsUpdate = true; }
     }
   });
   // silhueta feminina: cintura mais fina e quadril mais largo (cada osso compensa o pai para não deformar o resto)
-  {
+  if (!vroid) {
     const R = (n) => v.humanoid.getRawBoneNode(n);
     const larg = { hips: 1.1, spine: 0.88, chest: 0.94, upperChest: 1.03, neck: 1 }; // largura final de cada parte
     let pai = 1;
@@ -288,19 +322,50 @@ function vestir(v) {
   prender("head", estrela);
   v.estrela = estrela;
 
-  // colete de couro aberto na frente (com cadarço)
-  const peito = pos(ossoPeito), quadril = pos("hips");
-  const altColete = peito.y - quadril.y + 0.02; // não passa dos ombros
-  const colete = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.172, altColete, 20, 1, true, 0.42, Math.PI * 2 - 0.84), M.couro);
+  const peito = pos(ossoPeito), quadril = pos("hips"), pescoco = pos("neck");
+  // no modelo do VRoid ficam só as roupas dele (pedido do Dr. Alexandre em 31/12/2026)
+  if (!vroid) {
+  // corset de couro fechado com 3 tiras e fivelas douradas (ficha de 31/12/2026)
+  // mede a frente da blusa do modelo com um raio de luz, para as peças ficarem por cima dela
+  const raio = new THREE.Raycaster(), malhas = [];
+  v.scene.traverse((o) => { if (o.isMesh && /Tops|Body/i.test([].concat(o.material)[0]?.name || "")) malhas.push(o); });
+  const frente = (y, x = peito.x) => {
+    raio.set(new THREE.Vector3(x, y, peito.z + 1), new THREE.Vector3(0, 0, -1));
+    const h = raio.intersectObjects(malhas, false)[0];
+    return h ? h.point.z : peito.z + 0.14;
+  };
+  const altColete = (peito.y - quadril.y) * 0.9;      // da cintura até logo abaixo do busto
+  // raio: a maior distância da blusa até o centro na altura do corset, com folga (a blusa se mexe com a respiração)
+  let RC = vroid ? 0.152 : 0.17;   // o vestido do VRoid é justo na cintura
+  for (let k = 0; k <= 6; k++) RC = Math.max(RC, (frente(quadril.y + 0.06 + altColete * k / 6) - peito.z) / 0.8 + 0.03);
+  RC = Math.min(RC, vroid ? 0.175 : 0.195);
+  const colete = new THREE.Mesh(new THREE.CylinderGeometry(RC * 0.96, RC, altColete, 22, 1, true), M.couro);
   colete.scale.z = 0.8;
-  colete.position.set(peito.x, quadril.y + 0.07 + altColete / 2, peito.z - 0.005);
-  prender(ossoPeito, colete);
-  for (let i = 0; i < 5; i++) { // cadarço cruzado
-    const c = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.004, 0.004), M.faixa);
-    c.position.set(peito.x, quadril.y + 0.12 + i * (altColete - 0.1) / 5, peito.z + 0.15);
-    c.rotation.z = i % 2 ? 0.5 : -0.5;
-    prender(ossoPeito, c);
+  colete.position.set(peito.x, quadril.y + 0.035 + altColete / 2, peito.z - 0.005);
+  prender("spine", colete);
+  for (let i = 0; i < 3; i++) {
+    const y = quadril.y + 0.09 + i * (altColete - 0.06) / 3, r = RC + 0.003 - RC * 0.04 * (i + 0.5) / 3;
+    const tira = new THREE.Mesh(new THREE.TorusGeometry(r, 0.006, 4, 24), M.couro);
+    tira.rotation.x = Math.PI / 2; tira.scale.y = 0.8;
+    tira.position.set(peito.x, y, peito.z - 0.005);
+    prender("spine", tira);
+    const fiv = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0028, 4, 4), M.ouro);
+    fiv.rotation.z = Math.PI / 4;
+    fiv.position.set(peito.x + 0.03, y, peito.z - 0.005 + r * 0.8 + 0.005);
+    prender("spine", fiv);
   }
+  // colar com cruz dourada na gola
+  const corrente = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.002, 3, 20, Math.PI), M.ouro);
+  corrente.rotation.set(Math.PI / 2 + 0.55, 0, Math.PI);
+  corrente.position.set(pescoco.x, pescoco.y - 0.035, pescoco.z + 0.03);
+  prender(ossoPeito, corrente);
+  const cruz = new THREE.Group();
+  cruz.add(new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.042, 0.005), M.ouro));
+  const braco = new THREE.Mesh(new THREE.BoxGeometry(0.027, 0.009, 0.005), M.ouro); braco.position.y = 0.008; cruz.add(braco);
+  const yCruz = pescoco.y - 0.1;
+  cruz.position.set(pescoco.x, yCruz, frente(yCruz) + 0.006);
+  cruz.rotation.x = -0.25;
+  prender(ossoPeito, cruz);
 
   // cinto com fivela dourada, pedra vermelha e bolsinha
   const cinto = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.011, 6, 28), M.couro);
@@ -311,34 +376,59 @@ function vestir(v) {
   const fivela = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.026, 0.008), M.ouro);
   fivela.position.set(quadril.x, quadril.y + 0.07, quadril.z + 0.112);
   prender("hips", fivela);
-  const rubi = new THREE.Mesh(new THREE.OctahedronGeometry(0.016), M.rubi);
-  rubi.position.set(quadril.x + 0.1, quadril.y + 0.055, quadril.z + 0.075);
-  prender("hips", rubi);
-  const bolsa = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.03), M.couro);
-  bolsa.position.set(quadril.x - 0.12, quadril.y + 0.02, quadril.z + 0.04);
-  prender("hips", bolsa);
+  if (!vroid) {
+  // saia curta em camadas: marrom por cima, avental creme assimétrico na frente
+  const coxaY = pos("leftLowerLeg").y;
+  const altSaia = (quadril.y - coxaY) * 0.62;
+  const gs = new THREE.CylinderGeometry(0.19, 0.23, altSaia, 24, 1, true);
+  gs.translate(0, -altSaia / 2, 0);
+  const saia = new THREE.Mesh(gs, M.saia);
+  saia.position.set(quadril.x, quadril.y + 0.07, quadril.z);
+  prender("hips", saia);
+  const ga = new THREE.PlaneGeometry(0.12, altSaia * 1.3, 1, 1);
+  ga.translate(0, -altSaia * 0.675, 0);
+  const avental = new THREE.Mesh(ga, M.avental);
+  avental.position.set(quadril.x - 0.01, quadril.y + 0.05, quadril.z + 0.2);
+  avental.rotation.x = -0.18;
+  prender("hips", avental);
+  }
 
   // casaco longo marrom, aberto na frente (deixa ver as pernas)
   const pe = pos("leftFoot");
   const altCasaco = quadril.y - pe.y - 0.12;
-  const gc = new THREE.CylinderGeometry(0.178, 0.27, altCasaco, 26, 5, true, 0.75, Math.PI * 2 - 1.5);
+  const gc = new THREE.CylinderGeometry(0.2, 0.31, altCasaco, 30, 6, true, 0.95, Math.PI * 2 - 1.9);
   const p = gc.attributes.position;
-  for (let i = 0; i < p.count; i++) { // dobras do tecido
-    const ang = Math.atan2(p.getX(i), p.getZ(i));
-    const k = 1 + 0.03 * Math.sin(ang * 9) * (0.5 - p.getY(i) / altCasaco);
-    p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k);
-  }
   gc.translate(0, -altCasaco / 2, 0);
+  for (let i = 0; i < p.count; i++) {
+    const ang = Math.atan2(p.getX(i), p.getZ(i));            // 0 = frente, ±π = costas
+    const desce = -p.getY(i) / altCasaco;                    // 0 no quadril, 1 na barra
+    const comp = 0.42 + 0.58 * (1 - Math.cos(ang)) / 2;      // barra alta na frente, longa atrás (como na ficha)
+    const k = 1 + 0.035 * Math.sin(ang * 9) * desce;         // dobras do tecido
+    p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); p.setY(i, p.getY(i) * comp);
+  }
   gc.computeVertexNormals();
+  if (vroid) { gc.scale(1.18, 1, 1.22); gc.rotateY(Math.PI); }  // por cima do vestido rodado; no VRM 0.x o osso do quadril vem girado
   const casaco = new THREE.Mesh(gc, M.casaco);
+  const forro = new THREE.Mesh(gc, M.forro);  // mesma forma, lado de dentro em creme
+  casaco.add(forro);
   casaco.position.set(quadril.x, quadril.y + 0.07, quadril.z - 0.01);
   prender("hips", casaco);
   v.casaco = casaco;
+  }
 
   // calça, botas altas e faixas nos antebraços
-  for (const L of ["left", "right"]) {
+  for (const L of (vroid ? [] : ["left", "right"])) {
     tubo(`${L}UpperLeg`, `${L}LowerLeg`, 0.078, 0.066, M.calca, 0, 1.08);
-    tubo(`${L}LowerLeg`, `${L}Foot`, 0.07, 0.05, M.bota, -0.02, 1.0);
+    tubo(`${L}LowerLeg`, `${L}Foot`, 0.072, 0.05, M.bota, -0.08, 1.0);
+    tubo(`${L}LowerLeg`, `${L}Foot`, 0.0735, 0.0735, M.ouro, 0.04, 0.065, true);  // fivela do cano
+    const canela = pos(`${L}LowerLeg`), tornoz = pos(`${L}Foot`);
+    for (let i = 0; i < 6; i++) {                                                  // cadarço cruzado na frente
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.003, 0.003), M.faixa);
+      const t = 0.15 + i * 0.12;
+      c.position.set(canela.x + (tornoz.x - canela.x) * t, canela.y + (tornoz.y - canela.y) * t, canela.z + 0.068 - t * 0.012);
+      c.rotation.z = i % 2 ? 0.45 : -0.45;
+      prender(`${L}LowerLeg`, c);
+    }
     tubo(`${L}LowerArm`, `${L}Hand`, 0.046, 0.038, M.bracadeira, 0.32, 0.9, true); // braçadeira de couro
     tubo(`${L}LowerArm`, `${L}Hand`, 0.0475, 0.0475, M.faixa, 0.38, 0.42, true);    // tira clara
     tubo(`${L}LowerArm`, `${L}Hand`, 0.0425, 0.0425, M.faixa, 0.78, 0.82, true);
@@ -390,6 +480,11 @@ function gestoNatural(dt, t, H) {
 }
 
 function escolherPose() {
+  const p = escolherPose0();
+  // o vestido do modelo do VRoid não tem tecido que se dobra: sentada, a saia fica rígida. Em pé, de mãos juntas.
+  return vrm?.vroid && (p === "sentada" || p === "dormindo") ? "maos_juntas" : p;
+}
+function escolherPose0() {
   const t = agora();
   if (estado.forcada) return estado.forcada;
   if (t < estado.reacaoAte) return "acenando";
@@ -420,6 +515,7 @@ function amostra(anim, osso, t, alvo) {
 }
 
 let estiloAtual = null;
+const DEDO = /Proximal|Intermediate|Distal|Metacarpal/, Q0 = new THREE.Quaternion();
 function aplicarPose(nome, dt) {
   let pose, k = Math.min(1, dt * 4), desce = 0;
   if (nome === "danca") {
@@ -440,14 +536,17 @@ function aplicarPose(nome, dt) {
   for (const osso of lista) {
     const no = vrm.humanoid.getNormalizedBoneNode(osso);
     if (!no) continue;
-    if (anim && amostra(anim, osso, tAnim, quat)) { no.quaternion.slerp(quat, Math.min(1, dt * 8)); continue; }
+    if (anim && amostra(anim, osso, tAnim, quat)) {
+      if (vrm.vroid && DEDO.test(osso)) quat.slerp(Q0, 0.65);   // no modelo do VRoid a mão fechava em punho: dedos mais soltos
+      no.quaternion.slerp(quat, Math.min(1, dt * 8)); continue;
+    }
     const r = Array.isArray(pose[osso]) ? pose[osso] : [0, 0, 0];
     no.quaternion.slerp(quat.setFromEuler(euler.set(r[0], r[1], r[2])), k);
   }
   const m = vrm.medidas;
   vrm.scene.position.y += ((sentada ? -m.coxa : -desce) - vrm.scene.position.y) * k;
   banco.visible = sentada;
-  vrm.casaco.scale.y += ((sentada ? 0.45 : 1) - vrm.casaco.scale.y) * k;
+  if (vrm.casaco) vrm.casaco.scale.y += ((sentada ? 0.45 : 1) - vrm.casaco.scale.y) * k;
 }
 
 let poseAnunciada = null;
@@ -459,13 +558,21 @@ function desfazerSolto() {
 }
 function soltarArticulacoes(t, H, nome) {
   if (nome === "danca") return;
-  const forca = nome === "dormindo" ? 0.3 : nome === "sentada" ? 0.7 : 1;
+  // o modelo do VRoid Mobile não tem capa nem curvas para dar vida: mexe um pouco mais
+  const forca = (nome === "dormindo" ? 0.3 : nome === "sentada" ? 0.7 : 1) * (vrm.vroid ? 1.7 : 1);
   const mexe = (osso, x, y, z) => {
     const n = H(osso); if (!n) return;
     const d = [x * forca, y * forca, z * forca];
     n.rotation.x += d[0]; n.rotation.y += d[1]; n.rotation.z += d[2]; solto.set(n, d);
   };
   const resp = Math.sin(t * 1.3);
+  if (vrm.vroid) {   // respiração, troca de apoio e balanço do tronco por cima da animação
+    mexe("chest", resp * 0.03, 0, 0);
+    mexe("upperChest", resp * 0.02, 0, 0);
+    mexe("spine", Math.sin(t * 0.43) * 0.02, Math.sin(t * 0.29) * 0.03, Math.sin(t * 0.5) * 0.03);
+    mexe("hips", 0, Math.sin(t * 0.23) * 0.03, Math.sin(t * 0.37) * 0.025);
+    mexe("neck", Math.sin(t * 0.61) * 0.03, 0, Math.sin(t * 0.41) * 0.04);
+  }
   for (const lado of [-1, 1]) {
     const L = lado < 0 ? "left" : "right", f = lado * 0.9;
     mexe(L + "Shoulder", 0, 0, lado * resp * 0.025);
@@ -495,7 +602,10 @@ function animar(dt, t) {
     H("hips").rotation.z = Math.sin(t * 0.37) * 0.02;  // troca de apoio do peso
   }
   if (!danca && nome !== "dormindo" && t - estado.ultimoMouse > 8) gestoNatural(dt, t, H);
-  if (nome === "acenando") H("rightLowerArm").rotation.y = Math.sin(t * 7) * 0.35;
+  if (nome === "acenando") {  // aceno em arco: antebraço e pulso balançam juntos, pulso um pouco atrasado (movimento fluido)
+    H("rightLowerArm").rotation.z += Math.sin(t * 6) * 0.22;
+    H("rightHand").rotation.z += Math.sin(t * 6 - 0.7) * 0.25;
+  }
 
   // olhar e cabeça seguem o mouse (ou passeiam devagar se o mouse está parado)
   const ativo = t - estado.ultimoMouse < 8;
@@ -529,8 +639,12 @@ function animar(dt, t) {
   piscando = Math.max(0, piscando - dt);
   const louvando = danca && estiloAtual === "louvor";
   ex.setValue("blink", nome === "dormindo" ? 1 : louvando ? 0.6 : piscando > 0 ? 1 : 0);
-  ex.setValue("relaxed", nome === "dormindo" ? 0.6 : louvando ? 0.5 : 0);
-  ex.setValue("happy", t < estado.reacaoAte ? 0.8 : danca && !louvando ? 0.55 : estado.dentro ? 0.4 : nome === "acenando" ? 0.35 : 0);
+  const HUMOR = { serena: [0.3, 0, 0, 0], feliz: [0, 0.75, 0, 0], triste: [0, 0, 0.6, 0], seria: [0, 0, 0.12, 0.18] }[estado.humor] || [0.3, 0, 0, 0];
+  const alegre = t < estado.reacaoAte ? 0.8 : danca && !louvando ? 0.55 : estado.dentro ? 0.4 : nome === "acenando" ? 0.45 : 0;
+  ex.setValue("relaxed", nome === "dormindo" ? 0.6 : louvando ? 0.5 : alegre ? 0 : HUMOR[0]);
+  ex.setValue("happy", Math.max(alegre, HUMOR[1]));
+  ex.setValue("sad", alegre ? 0 : HUMOR[2]);
+  ex.setValue("angry", alegre ? 0 : HUMOR[3]);
   const boca = estado.falando ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 23.7) * 0.35 + 0.25) : 0;
   ex.setValue("aa", Math.min(1, boca));
   ex.setValue("oh", estado.falando ? Math.max(0, Math.sin(t * 7.3)) * 0.3 : 0);
@@ -634,6 +748,7 @@ window.figura = {
   pensando(v) { estado.pensando = v; },
   falando(v) { estado.falando = v; },
   forcar(p) { estado.forcada = p; }, // teste: figura.forcar("sentada")
+  expressao(h) { estado.humor = h; acordarLaco(); }, // "serena" | "feliz" | "triste" | "seria" (como na ficha)
   comemorar() { estado.reacaoAte = agora() + 3; acordarLaco(); },
   ocultar(v) { estado.oculta = v; if (!v) { carregar(); acordarLaco(); } }, // oculta = 0% de CPU
   debug: () => vrm,
@@ -650,6 +765,17 @@ function carregar() {
 }
 function aoCarregar(gltf) {
   vrm = gltf.userData.vrm;
+  if (vrm.meta?.metaVersion === "0") {  // VRM 0.x (VRoid Mobile): vira de frente e espelha os eixos das poses
+    VRMUtils.rotateVRM0(vrm);
+    // as poses foram escritas para VRM 1.0; no 0.x os eixos X e Z dos ossos ficam invertidos.
+    // Espelha só na hora de copiar para o esqueleto e desfaz logo depois (o resto do código não muda).
+    const nos = Object.keys(vrm.humanoid.humanBones).map((n) => vrm.humanoid.getNormalizedBoneNode(n)).filter(Boolean);
+    const espelha = () => { for (const o of nos) { o.quaternion.x *= -1; o.quaternion.z *= -1; } };
+    const orig = vrm.humanoid.update.bind(vrm.humanoid);
+    vrm.humanoid.update = () => { espelha(); orig(); espelha(); };
+    // o cotovelo do modelo do VRoid Mobile dobra no eixo Y (testado em 31/12/2026)
+    Object.assign(POSES.acenando, { rightUpperArm: [-0.2, 0, -0.55], rightLowerArm: [0, -1.2, 0] });
+  }
   VRMUtils.removeUnnecessaryVertices(gltf.scene);
   if (VRMUtils.combineSkeletons) VRMUtils.combineSkeletons(gltf.scene);
   vrm.scene.traverse((o) => { o.frustumCulled = false; });
