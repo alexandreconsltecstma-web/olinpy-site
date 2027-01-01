@@ -1,25 +1,25 @@
 {
- "atualizado": "01/01/2027 14:34",
+ "atualizado": "01/01/2027 20:49",
  "canais": [
   {
    "nome": "Shorts do YouTube",
    "estado": "ok",
-   "quando": "01/01 04:54"
+   "quando": "01/01 15:16"
   },
   {
    "nome": "Vídeo longo",
    "estado": "ok",
-   "quando": "31/12 18:03"
+   "quando": "01/01 18:27"
   },
   {
    "nome": "Reel ambiental",
    "estado": "ok",
-   "quando": "31/12 18:30"
+   "quando": "01/01 18:48"
   },
   {
    "nome": "Capi no Instagram",
    "estado": "ok",
-   "quando": "01/01 00:10"
+   "quando": "01/01 19:51"
   },
   {
    "nome": "Ilustrações da Capi",
@@ -29,10 +29,16 @@
   {
    "nome": "Desenhos no Kaggle",
    "estado": "ok",
-   "quando": "01/01 04:39"
+   "quando": "01/01 17:30"
   }
  ],
  "estudos": [
+  {
+   "autor": "Hernandes Dias Lopes",
+   "titulo": "Comece 2027 Assim: As 9 Marcas da Oração Que Muda Uma Nação! - Hernandes Dias Lopes",
+   "link": "https://www.youtube.com/watch?v=qKYKhOeke7I",
+   "data": "01/01"
+  },
   {
    "autor": "Hernandes Dias Lopes",
    "titulo": "COMO VOLTAR À PRESENÇA DE DEUS EM 2027 - HERNANDES DIAS LOPES",
@@ -67,12 +73,6 @@
    "autor": "Hernandes Dias Lopes",
    "titulo": "ATITUDES PARA UM NOVO ANO - HERNANDES DIAS LOPES",
    "link": "https://www.youtube.com/watch?v=7Bz0Qpbx5Yo",
-   "data": "29/12"
-  },
-  {
-   "autor": "Hernandes Dias Lopes",
-   "titulo": "COMO RENOVAR SUAS FORÇAS PARA 2027 - HERNANDES DIAS LOPES",
-   "link": "https://www.youtube.com/watch?v=l6REP8T0Z50",
    "data": "29/12"
   },
   {
