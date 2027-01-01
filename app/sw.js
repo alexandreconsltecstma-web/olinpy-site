@@ -1,6 +1,6 @@
 // App da Olinpy: guarda o app e o modelo 3D no celular para abrir rápido e sem internet.
 // dados.json vem sempre da rede (com a cópia guardada pelo próprio app quando não há sinal).
-const VERSAO = "olinpy-app-4";
+const VERSAO = "olinpy-app-5";
 const ARQUIVOS = ["./", "index.html", "olinpy3d.js", "olinpy2d.js", "manifest.webmanifest", "icone-192.png",
   "3d/olinpy.vrm", "3d/olinpy-anim.json", "3d/three.module.min.js", "3d/three-vrm.module.min.js",
   "3d/jsm/loaders/GLTFLoader.js", "3d/jsm/utils/BufferGeometryUtils.js"];
